@@ -1,0 +1,4 @@
+date,operator,scheduled_min,logged_min,break_min,break_plan_min,plan_calls
+2026-12-01,Оператор 1,480,470,60,60,80
+2026-12-01,Оператор 2,480,480,55,60,80
+2026-12-01,Оператор 3,480,430,85,60,80
