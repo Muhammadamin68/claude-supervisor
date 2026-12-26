@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналитика КЦ</title>
+<meta name="claude:search" content="Страница аналитики контакт-центра: загружаешь выгрузку звонков и смен в CSV или Excel и сразу видишь SL 80/20, AHT, QA, CSAT, FCR, жалобы, соблюдение графика, загрузку и рейтинг операторов. Расчёт идёт в браузере, файлы никуда не отправляются. Есть сопоставление колонок, выводы по проседающим операторам и выгрузка отчёта в Excel. Похоже на дашборд КЦ или отчёт супервайзера.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ebf0);--mut:light-dark(#5a6070,#9aa1b0);--line:light-dark(#dfe2e8,#262b35);--soft:light-dark(#f3f5f8,#171b22);--pr:light-dark(#0b4f8a,#7cb2ec);--prbg:light-dark(#0b4f8a,#123a63);--bad:light-dark(#c1121f,#ff6b73);--ok:light-dark(#1d6b3a,#6fcf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+header{background:var(--prbg);color:#fff}
+header .in{max-width:1240px;margin:0 auto;padding:28px 18px 26px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;max-width:62ch;opacity:.9}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:40px 0 12px;font-weight:600}
+h3{font-size:18px;margin:18px 0 8px}
+.drop{display:block;margin-top:22px;border:2px dashed light-dark(#ffffff99,#ffffff66);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
+.drop.on{background:#ffffff1a}
+.drop b{display:block;font-size:20px}
+.drop small{opacity:.85}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pr);color:light-dark(#fff,#0f1217);border-color:transparent;font-weight:600}
+header button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-within{outline:3px solid light-dark(#f2b705,#f2b705);outline-offset:2px}
+select,input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+.hint{color:var(--mut);font-size:14px}
+.files{display:grid;gap:14px}
+.fcard{border-top:2px solid var(--line);padding-top:12px}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.fhead b{overflow-wrap:anywhere}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px 14px;margin-top:10px}
+.map label{display:grid;gap:2px;font-size:14px}
+.map label.need span::after{content:" *";color:var(--bad)}
+details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+#out[hidden]{display:none}
+.lead{font-size:clamp(24px,4vw,36px);line-height:1.15;font-weight:600;margin:34px 0 6px}
+.lead.bad{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:18px 24px;margin-top:18px}
+.kpi .v{font-size:clamp(28px,4.6vw,40px);font-weight:700;line-height:1.05}
+.kpi .l{color:var(--mut);font-size:14px}
+.kpi .t{font-size:13px}
+.kpi.bad .v,.kpi .t.bad{color:var(--bad)}.kpi .t.ok{color:var(--ok)}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:22px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar .f{height:100%;background:var(--pr)}
+.bar.low .f{background:var(--bad)}
+.bar .s{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.day{grid-template-columns:6.5em minmax(0,1fr) 7.5em}
+.day .s{font-weight:400;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+th{font-weight:600;color:var(--mut);vertical-align:bottom;white-space:normal;min-width:5.5em}
+th:first-child,td.name{text-align:start}
+td.name{font-weight:600}
+td.bad{color:var(--bad);font-weight:600}
+.scroll{margin-top:8px}
+ul.fx{padding-left:1.1em}ul.fx li{margin:6px 0}
+ul.fx b{color:var(--bad)}
+.miss{color:var(--mut);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+#msg{min-height:1.5em;margin-top:8px}
+#msg.err{color:#ffd0d3}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+textarea{width:100%;min-height:180px;font:14px/1.4 ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;width:36vw;background:var(--bg);white-space:normal}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.8em}.day{grid-template-columns:5.5em minmax(0,1fr) 6.5em}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Аналитика КЦ</h1>
+<p>Загрузи выгрузку звонков и смен в CSV или Excel. Отчёт считается прямо в браузере, файлы никуда не отправляются.</p>
+<label class="drop" id="drop"><input type="file" id="file" multiple accept=".csv,.xlsx,.xls,.txt"><b>Выбрать файлы</b><small>или перетащи сюда: звонки и смены, можно несколько сразу</small></label>
+<div class="row"><button type="button" id="demo">Показать на примере</button><button type="button" id="tplCalls">Шаблон звонков</button><button type="button" id="tplShifts">Шаблон смен</button></div>
+<div id="msg" role="status"></div>
+</div></header>
+<main>
+<section id="filesBox" hidden>
+<h2>Файлы и колонки</h2>
+<p class="hint">Я сам узнаю колонки по названию. Если выгрузка названа иначе, выбери нужную колонку в списке. Звёздочкой отмечено обязательное.</p>
+<div class="files" id="files"></div>
+<div class="row"><label class="hint" for="from">Период с</label><input type="date" id="from"><label class="hint" for="to">по</label><input type="date" id="to"><button type="button" class="pri" id="run">Пересчитать</button></div>
+</section>
+<section id="out" hidden>
+<p class="lead" id="lead"></p>
+<p class="hint" id="sub"></p>
+<div class="kpis" id="kpis"></div>
+<div class="row"><button type="button" class="pri" id="xlsx">Скачать отчёт Excel</button><button type="button" id="copy">Копировать текстом</button></div>
+<div id="copyBox" hidden><p class="hint">Скопируй текст вручную:</p><textarea id="copyText" readonly></textarea></div>
+<h2>Кто проседает и что делать</h2>
+<ul class="fx" id="fx"></ul>
+<h2>Рейтинг операторов</h2>
+<p class="hint">Сводный балл 0–100: качество 40% (QA, CSAT, FCR), эффективность 40% (AHT, план/факт, загрузка), дисциплина 20% (график, жалобы). Красным нижняя треть.</p>
+<div class="bars" id="rank"></div>
+<div id="daysBox"><h2>По дням</h2><p class="hint">Звонков за день и SL 80/20.</p><div class="bars" id="days"></div></div>
+<h2>Все показатели по операторам</h2>
+<div class="scroll"><table id="tbl"></table></div>
+<div id="missBox"><h2>Каких данных не хватило</h2><ul class="miss" id="miss"></ul></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script id="calc">
+// ===== Расчёт: те же правила, что в scripts/kc_report.py =====
+var KC = (function(){
+const SL_SEC = 20, SL_TARGET = 0.80;
+const FIELDS = {
+  date:["Дата","date",["date","дата","day","день"]],
+  operator:["Оператор","both",["operator","оператор","agent","агент","фио","сотрудник","оператор фио","имя оператора"]],
+  call_id:["Номер звонка","calls",["call_id","id","id звонка","номер звонка"]],
+  answered:["Принят (1/0)","calls",["answered","отвечен","принят","статус"]],
+  wait_sec:["Ожидание, сек","calls",["wait_sec","ожидание","ожидание_сек","ожидание, сек","queue_time","asa","время ожидания"]],
+  talk_sec:["Разговор, сек","calls",["talk_sec","разговор","разговор_сек","разговор, сек","talk_time","длительность разговора"]],
+  hold_sec:["Удержание, сек","calls",["hold_sec","удержание","удержание, сек","hold","hold_time"]],
+  acw_sec:["Постобработка, сек","calls",["acw_sec","постобработка","постобработка, сек","acw","wrap_up","поствызывная обработка"]],
+  fcr:["FCR (1/0)","calls",["fcr","решено с первого раза","first_call_resolution"]],
+  csat:["CSAT 1–5","calls",["csat","оценка клиента","удовлетворенность","удовлетворённость"]],
+  qa_score:["QA 0–100","calls",["qa_score","qa","оценка qa","оценка качества","чек-лист"]],
+  complaint:["Жалоба (1/0)","calls",["complaint","жалоба","жалобы"]],
+  scheduled_min:["По графику, мин","shifts",["scheduled_min","по графику","график_мин","план_мин","по графику, мин"]],
+  logged_min:["В системе, мин","shifts",["logged_min","в системе","в_системе_мин","login_min","в системе, мин"]],
+  break_min:["Перерывы, мин","shifts",["break_min","перерыв","перерывы","перерывы_мин","перерывы, мин"]],
+  break_plan_min:["Норма перерыва, мин","shifts",["break_plan_min","перерыв_план","норма перерыва"]],
+  plan_calls:["План звонков","shifts",["plan_calls","план звонков","план"]]
+};
+const SEC = ["wait_sec","talk_sec","hold_sec","acw_sec"], MIN = ["scheduled_min","logged_min","break_min","break_plan_min"];
+const BOOL = ["answered","fcr","complaint"];
+
+function low(s){ return String(s==null?"":s).trim().toLowerCase().replace(/ё/g,"е"); }
+function autoMap(headers){
+  const m = {};
+  for (const k in FIELDS){
+    const al = FIELDS[k][2].map(low);
+    const h = headers.find(x => al.includes(low(x)));
+    if (h !== undefined) m[k] = h;
+  }
+  return m;
+}
+function detect(m){
+  if (!m.operator) return "skip";
+  if (m.scheduled_min || m.logged_min) return "shifts";
+  if (m.talk_sec || m.wait_sec || m.answered) return "calls";
+  return "skip";
+}
+// число из ячейки: 12 | "12,5" | "00:03:20" | доля суток из Excel
+function num(v, kind){
+  if (v === null || v === undefined || v === "") return NaN;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (typeof v === "number"){
+    if (kind && v > 0 && v < 1 && !Number.isInteger(v)) return kind === "sec" ? v*86400 : v*1440;
+    return v;
+  }
+  if (v instanceof Date) return NaN;
+  let s = String(v).trim().toLowerCase();
+  if (/^\d{1,3}:\d{2}(:\d{2})?$/.test(s)){
+    const p = s.split(":").map(Number);
+    const sec = p.length === 3 ? p[0]*3600+p[1]*60+p[2] : (kind === "min" ? p[0]*3600+p[1]*60 : p[0]*60+p[1]);
+    return kind === "min" ? sec/60 : sec;
+  }
+  if (["да","yes","true","принят","отвечен","answered","y"].includes(s)) return 1;
+  if (["нет","no","false","пропущен","не отвечен","missed","n"].includes(s)) return 0;
+  s = s.replace(/\s/g,"").replace(",",".").replace("%","");
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+function ymd(v){
+  if (v === null || v === undefined || v === "") return "";
+  if (v instanceof Date){ const d=v; return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");
+  m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/); if (m) return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  return s.slice(0,10);
+}
+// строки файла -> записи с внутренними именами
+function convert(rows, map, type){
+  const out = [];
+  for (const r of rows){
+    const o = {};
+    for (const k in map){
+      if (!map[k]) continue;
+      const v = r[map[k]];
+      if (k === "operator") o[k] = String(v==null?"":v).trim();
+      else if (k === "date") o[k] = ymd(v);
+      else if (k === "call_id") o[k] = v;
+      else o[k] = num(v, SEC.includes(k) ? "sec" : MIN.includes(k) ? "min" : null);
+    }
+    if (!o.operator) continue;
+    out.push(o);
+  }
+  return out;
+}
+const isN = x => typeof x === "number" && !isNaN(x);
+function mean(a){ const b=a.filter(isN); return b.length ? b.reduce((s,x)=>s+x,0)/b.length : NaN; }
+function sum(a){ return a.filter(isN).reduce((s,x)=>s+x,0); }
+function r(x,d){ if (!isN(x)) return null; const f=Math.pow(10,d||0); return Math.round(x*f+ (x>=0?1e-9:-1e-9))/f; }
+function pct(x){ return r(100*x,1); }
+function groupBy(a,k){ const m=new Map(); for(const x of a){ if(!m.has(x[k])) m.set(x[k],[]); m.get(x[k]).push(x); } return m; }
+function median(a){ const b=a.filter(isN).sort((x,y)=>x-y); if(!b.length) return NaN; const h=b.length>>1; return b.length%2?b[h]:(b[h-1]+b[h])/2; }
+
+function build(calls, shifts){
+  const missing = [], center = {}, ops = new Map(), cols = [];
+  const has = (rows,k) => rows.some(x => k in x);
+  const col = (name) => { if (!cols.includes(name)) cols.push(name); };
+  const set = (op,name,v) => { if (!ops.has(op)) ops.set(op,{}); ops.get(op)[name]=v; col(name); };
+  if (calls && calls.length){
+    const hasAns = has(calls,"answered");
+    if (!hasAns) missing.push("answered (принят) — все звонки считаются отвеченными, SL и пропущенные не точны");
+    const ans = calls.filter(x => hasAns ? x.answered === 1 : true);
+    center["Поступило звонков"] = calls.length;
+    center["Отвечено"] = ans.length;
+    center["Пропущено, %"] = pct(1 - ans.length/calls.length);
+    if (has(calls,"wait_sec")){
+      center["SL 80/20, %"] = pct(calls.filter(x => (hasAns ? x.answered===1 : true) && isN(x.wait_sec) && x.wait_sec <= SL_SEC).length / calls.length);
+      center["ASA, сек"] = r(mean(ans.map(x=>x.wait_sec)),1);
+    } else missing.push("wait_sec (ожидание) — нельзя посчитать SL 80/20 и ASA");
+    const g = groupBy(ans,"operator");
+    for (const [op,a] of g) set(op,"Звонков",a.length);
+    const hasTalk = has(calls,"talk_sec"), hasHold = has(calls,"hold_sec"), hasAcw = has(calls,"acw_sec");
+    if (hasTalk){
+      if (!hasAcw) missing.push("acw_sec (постобработка) — AHT без постобработки");
+      const h = x => (isN(x.talk_sec)?x.talk_sec:0)+(hasHold&&isN(x.hold_sec)?x.hold_sec:0)+(hasAcw&&isN(x.acw_sec)?x.acw_sec:0);
+      for (const [op,a] of g){ set(op,"AHT, сек",r(mean(a.map(h)),0)); set(op,"Время обработки, мин",r(sum(a.map(h))/60,1)); }
+      center["AHT, сек"] = r(mean(ans.map(h)),0);
+    } else missing.push("talk_sec (разговор) — нельзя посчитать AHT и загрузку");
+    if (hasHold) for (const [op,a] of g) set(op,"Удержание, сек",r(mean(a.map(x=>x.hold_sec)),0));
+    if (hasAcw) for (const [op,a] of g) set(op,"ACW, сек",r(mean(a.map(x=>x.acw_sec)),0));
+    for (const [k,name,kind] of [["fcr","FCR, %","pct"],["csat","CSAT","avg"],["qa_score","QA, балл","avg"]]){
+      if (has(calls,k)){
+        for (const [op,a] of g){ const v=mean(a.map(x=>x[k])); set(op,name, kind==="pct" ? r(v*100,1) : r(v,2)); }
+        const cv = mean(ans.map(x=>x[k])); center[name] = kind==="pct" ? pct(cv) : r(cv,2);
+      } else missing.push(k+" — нет метрики "+name);
+    }
+    if (has(calls,"complaint")){
+      const gc = groupBy(calls,"operator");
+      for (const op of ops.keys()) set(op,"Жалобы", sum((gc.get(op)||[]).map(x=>x.complaint)));
+      center["Жалобы"] = sum(calls.map(x=>x.complaint));
+    } else missing.push("complaint (жалоба) — нет учёта жалоб");
+  } else missing.push("нет файла со звонками — нет AHT, SL, качества");
+
+  if (shifts && shifts.length){
+    const gs = groupBy(shifts,"operator");
+    const keep = ops.size ? [...ops.keys()] : [...gs.keys()];
+    if (!ops.size) for (const op of keep) ops.set(op,{});
+    const hs = k => has(shifts,k);
+    const S = (op,k) => sum((gs.get(op)||[]).map(x=>x[k]));
+    if (hs("scheduled_min") && hs("logged_min")){
+      for (const op of keep) if (gs.has(op)) set(op,"Соблюдение графика, %", r(S(op,"logged_min")/S(op,"scheduled_min")*100,1));
+    } else missing.push("scheduled_min и logged_min — нет соблюдения графика");
+    if (hs("break_min")){
+      for (const op of keep) if (gs.has(op)){
+        set(op,"Перерывы, мин", S(op,"break_min"));
+        if (hs("break_plan_min")) set(op,"Перерасход перерывов, мин", Math.max(0, S(op,"break_min")-S(op,"break_plan_min")));
+      }
+    }
+    if (hs("logged_min") && cols.includes("Время обработки, мин")){
+      let th=0, ta=0;
+      for (const op of keep) if (gs.has(op)){
+        const av = S(op,"logged_min") - (hs("break_min") ? S(op,"break_min") : 0);
+        const hm = ops.get(op)["Время обработки, мин"];
+        if (isN(hm) && av>0){ set(op,"Загрузка (occupancy), %", r(hm/av*100,1)); th+=hm; ta+=av; }
+      }
+      if (ta) center["Загрузка (occupancy), %"] = pct(th/ta);
+    }
+    if (hs("plan_calls") && cols.includes("Звонков")){
+      for (const op of keep) if (gs.has(op)){
+        const p = S(op,"plan_calls"); set(op,"План звонков",p);
+        if (p) set(op,"План/факт, %", r((ops.get(op)["Звонков"]||0)/p*100,1));
+      }
+    }
+  } else missing.push("нет файла смен — нет соблюдения графика, перерывов, загрузки, план/факт");
+
+  let list = [...ops.entries()].map(([op,o]) => Object.assign({"Оператор":op},o));
+  if (list.length){
+    score(list);
+    list.sort((a,b)=> (b["Рейтинг"]??-1)-(a["Рейтинг"]??-1));
+    list.forEach((o,i)=> o["Место"]=i+1);
+  }
+  return {ops:list, cols, center, missing};
+}
+// ранг-перцентиль как pandas rank(pct=True), ничьи — средний ранг
+function rankPct(vals, higher){
+  const idx = vals.map((v,i)=>[v,i]).filter(p=>isN(p[0]));
+  idx.sort((a,b)=> higher ? a[0]-b[0] : b[0]-a[0]);
+  const out = vals.map(()=>NaN), n = idx.length;
+  for (let i=0;i<n;){ let j=i; while(j+1<n && idx[j+1][0]===idx[i][0]) j++; const rk=(i+j+2)/2; for(let k=i;k<=j;k++) out[idx[k][1]]=rk/n; i=j+1; }
+  return out;
+}
+const PARTS = {"QA, балл":[0.20,true],"CSAT":[0.10,true],"FCR, %":[0.10,true],"AHT, сек":[0.15,false],"План/факт, %":[0.15,true],"Загрузка (occupancy), %":[0.10,true],"Соблюдение графика, %":[0.15,true],"Жалобы":[0.05,false]};
+function score(list){
+  const tot = list.map(()=>0); let w=0;
+  for (const c in PARTS){
+    const vals = list.map(o=>o[c]);
+    if (!vals.some(isN)) continue;
+    const rk = rankPct(vals, PARTS[c][1]);
+    rk.forEach((x,i)=> tot[i] += (isN(x)?x:0.5)*PARTS[c][0]); w += PARTS[c][0];
+  }
+  list.forEach((o,i)=> o["Рейтинг"] = w ? r(tot[i]/w*100,0) : null);
+}
+function findings(res){
+  const out = [], c = res.center, ops = res.ops;
+  const sl = c["SL 80/20, %"];
+  if (isN(sl) && sl < SL_TARGET*100) out.push({who:"Весь КЦ", what:"SL "+sl+"% ниже цели 80%: не хватает людей на линии или растёт AHT."});
+  if (!ops.length) return out;
+  const med = {}; for (const k of res.cols) med[k] = median(ops.map(o=>o[k]));
+  for (const o of ops){
+    const n = [], v = k => o[k];
+    if (isN(v("AHT, сек")) && v("AHT, сек") > med["AHT, сек"]*1.25) n.push("AHT "+v("AHT, сек")+" с (медиана "+Math.trunc(med["AHT, сек"])+"): прослушать длинные звонки, проверить знание скриптов");
+    if (isN(v("ACW, сек")) && v("ACW, сек") > med["ACW, сек"]*1.5) n.push("постобработка "+v("ACW, сек")+" с: обучить быстрой фиксации в CRM");
+    if (isN(v("QA, балл")) && v("QA, балл") < 80) n.push("QA "+v("QA, балл")+": разбор звонков с наставником");
+    if (isN(v("CSAT")) && v("CSAT") < 4) n.push("CSAT "+v("CSAT"));
+    if (isN(v("FCR, %")) && v("FCR, %") < 70) n.push("FCR "+v("FCR, %")+"%: клиенты перезванивают");
+    if (isN(v("Жалобы")) && v("Жалобы") > 0) n.push("жалоб: "+v("Жалобы"));
+    if (isN(v("Соблюдение графика, %")) && v("Соблюдение графика, %") < 95) n.push("соблюдение графика "+v("Соблюдение графика, %")+"%");
+    if (isN(v("Перерасход перерывов, мин")) && v("Перерасход перерывов, мин") > 0) n.push("перерывы сверх нормы на "+Math.trunc(v("Перерасход перерывов, мин"))+" мин");
+    if (isN(v("План/факт, %")) && v("План/факт, %") < 90) n.push("план выполнен на "+v("План/факт, %")+"%");
+    if (n.length) out.push({who:o["Оператор"], what:n.join("; ")+"."});
+  }
+  return out;
+}
+function byDay(calls){
+  if (!calls || !calls.some(x=>x.date)) return [];
+  const hasAns = calls.some(x=>"answered" in x), hasW = calls.some(x=>"wait_sec" in x);
+  return [...groupBy(calls.filter(x=>x.date),"date").entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,a])=>({
+    date:d, calls:a.length,
+    sl: hasW ? pct(a.filter(x=>(hasAns?x.answered===1:true)&&isN(x.wait_sec)&&x.wait_sec<=SL_SEC).length/a.length) : null
+  }));
+}
+return {FIELDS, autoMap, detect, convert, build, findings, byDay, num, ymd, SL_TARGET};
+})();
+if (typeof module !== "undefined") module.exports = KC;
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => v==null||Number.isNaN(v) ? "—" : typeof v==="number" ? v.toLocaleString("ru-RU") : String(v);
+let FILES = [], LAST = null, CALLS = null;
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove("on"),2600); }
+function msg(t,err){ const m=$("msg"); m.textContent=t||""; m.className=err?"err":""; }
+
+// ---- чтение файлов ----
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,"");
+  const first = text.split(/\r?\n/)[0]||"";
+  const d = [";","\t",","].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[]; let row=[], cell="", q=false;
+  for (let i=0;i<text.length;i++){
+    const ch=text[i];
+    if (q){ if (ch==='"'){ if (text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=ch; }
+    else if (ch==='"') q=true;
+    else if (ch===d){ row.push(cell); cell=""; }
+    else if (ch==="\n"){ row.push(cell); rows.push(row); row=[]; cell=""; }
+    else if (ch!=="\r") cell+=ch;
+  }
+  if (cell!==""||row.length){ row.push(cell); rows.push(row); }
+  const head = (rows.shift()||[]).map(h=>h.trim());
+  return {headers:head, rows:rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]===undefined?"":r[i]])))};
+}
+function readBuf(f){
+  if (f.arrayBuffer) return f.arrayBuffer();
+  return new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(r.error); r.readAsArrayBuffer(f); });
+}
+async function readFile(f){
+  const name = f.name.toLowerCase();
+  if (/\.(xlsx|xls)$/.test(name)){
+    if (!window.XLSX) throw new Error("Не загрузилась библиотека Excel. Проверь интернет или сохрани файл как CSV.");
+    const wb = XLSX.read(await readBuf(f), {type:"array", cellDates:true});
+    const out = [];
+    for (const sn of wb.SheetNames){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {defval:"", raw:true});
+      if (!rows.length) continue;
+      out.push({name:f.name+(wb.SheetNames.length>1?" · "+sn:""), headers:Object.keys(rows[0]), rows});
+    }
+    return out;
+  }
+  const buf = await readBuf(f);
+  let text = new TextDecoder("utf-8").decode(buf);
+  if (text.includes("\uFFFD")) text = new TextDecoder("windows-1251").decode(buf);
+  const p = parseCSV(text);
+  return [{name:f.name, headers:p.headers, rows:p.rows}];
+}
+function sig(h){ return h.map(x=>String(x).trim().toLowerCase()).sort().join("|"); }
+function loadSaved(h){ try{ return JSON.parse(localStorage.getItem("kc-map:"+sig(h))||"null"); }catch(e){ return null; } }
+function save(f){ try{ localStorage.setItem("kc-map:"+sig(f.headers), JSON.stringify({map:f.map,type:f.type})); }catch(e){} }
+
+async function addFiles(list, replace){
+  msg("Читаю файлы…");
+  if (replace) FILES = [];
+  for (const f of list){
+    try{
+      for (const s of await readFile(f)){
+        const saved = loadSaved(s.headers);
+        s.map = saved ? saved.map : KC.autoMap(s.headers);
+        s.type = saved ? saved.type : KC.detect(s.map);
+        FILES.push(s);
+      }
+    }catch(e){ msg(f.name+": "+e.message, true); return; }
+  }
+  msg("");
+  drawFiles(); run();
+}
+
+function drawFiles(){
+  $("filesBox").hidden = !FILES.length;
+  $("files").innerHTML = FILES.map((f,i)=>{
+    const need = f.type==="calls" ? ["operator"] : f.type==="shifts" ? ["operator"] : [];
+    const keys = Object.keys(KC.FIELDS).filter(k => KC.FIELDS[k][1]==="both" || k==="date" || KC.FIELDS[k][1]===f.type);
+    const found = keys.filter(k=>f.map[k]).length;
+    const miss = f.type!=="skip" && !f.map.operator;
+    return `<div class="fcard"><div class="fhead"><b>${esc(f.name)}</b><span class="hint">${f.rows.length} строк</span>
+      <select id="t${i}" data-i="${i}" class="ftype" aria-label="Тип файла"><option value="calls"${f.type==="calls"?" selected":""}>Звонки</option><option value="shifts"${f.type==="shifts"?" selected":""}>Смены</option><option value="skip"${f.type==="skip"?" selected":""}>Не учитывать</option></select></div>
+      ${f.type==="skip" ? `<p class="hint">Файл не учитывается. Если это звонки или смены, выбери тип и укажи колонку оператора.</p>` : ""}
+      ${f.type!=="skip" ? `<details${miss?" open":""}><summary>Колонки: узнал ${found} из ${keys.length}</summary><div class="map">${keys.map(k=>`<label class="${need.includes(k)?"need":""}"><span>${esc(KC.FIELDS[k][0])}</span><select id="m${i}_${k}" data-i="${i}" data-k="${k}" class="fmap"><option value="">— нет —</option>${f.headers.map(h=>`<option value="${esc(h)}"${f.map[k]===h?" selected":""}>${esc(h)}</option>`).join("")}</select></label>`).join("")}</div></details>` : ""}
+    </div>`;
+  }).join("");
+}
+$("files").addEventListener("change", e=>{
+  const t=e.target, f=FILES[+t.dataset.i]; if (!f) return;
+  if (t.classList.contains("ftype")){ f.type=t.value; save(f); drawFiles(); run(); }
+  if (t.classList.contains("fmap")){ if (t.value) f.map[t.dataset.k]=t.value; else delete f.map[t.dataset.k]; save(f); run(); }
+});
+
+// ---- расчёт и вывод ----
+function run(){
+  let calls=[], shifts=[];
+  for (const f of FILES){
+    if (f.type==="skip" || !f.map.operator) continue;
+    const recs = KC.convert(f.rows, f.map, f.type);
+    (f.type==="calls"?calls:shifts).push(...recs);
+  }
+  const from=$("from").value, to=$("to").value;
+  const inP = x => !x.date || ((!from||x.date>=from) && (!to||x.date<=to));
+  calls = calls.filter(inP); shifts = shifts.filter(inP);
+  if (!calls.length && !shifts.length){ $("out").hidden=true; if (FILES.length) msg("Не нашёл ни звонков, ни смен: проверь тип файла и колонку оператора.", true); return; }
+  CALLS = calls;
+  const res = KC.build(calls.length?calls:null, shifts.length?shifts:null);
+  res.fx = KC.findings(res);
+  const dates = calls.concat(shifts).map(x=>x.date).filter(Boolean).sort();
+  res.period = dates.length ? (dates[0]===dates[dates.length-1] ? dates[0] : dates[0]+" — "+dates[dates.length-1]) : "";
+  LAST = res;
+  draw(res);
+}
+function draw(res){
+  $("out").hidden=false;
+  const c=res.center, sl=c["SL 80/20, %"];
+  const weak = res.fx.filter(x=>x.who!=="Весь КЦ").length;
+  let lead;
+  if (sl!=null) lead = sl < 80 ? `SL ${fmt(sl)}% — ниже цели 80%` : `SL ${fmt(sl)}% — цель 80% выполнена`;
+  else lead = `Операторов в отчёте: ${res.ops.length}`;
+  if (weak) lead += `, замечания по ${weak} из ${res.ops.length} операторов`;
+  $("lead").textContent = lead;
+  $("lead").className = "lead"+((sl!=null&&sl<80)?" bad":"");
+  $("sub").textContent = (res.period?"Период "+res.period+". ":"") + (c["Поступило звонков"]!=null ? `Звонков ${fmt(c["Поступило звонков"])}, отвечено ${fmt(c["Отвечено"])}.` : "");
+  const K = [
+    ["SL 80/20, %","SL 80/20",v=>v<80,"цель 80%","%"],["AHT, сек","AHT, сек",null,"",""],["ASA, сек","ASA, сек",null,"",""],
+    ["Пропущено, %","Пропущено",v=>v>5,"норма до 5%","%"],["QA, балл","QA",v=>v<80,"порог 80",""],["CSAT","CSAT",v=>v<4,"порог 4",""],
+    ["FCR, %","FCR",v=>v<70,"порог 70%","%"],["Жалобы","Жалобы",v=>v>0,"",""],["Загрузка (occupancy), %","Загрузка",null,"","%"]
+  ].filter(k=>c[k[0]]!=null);
+  $("kpis").innerHTML = K.map(([k,l,bad,t,u])=>{ const v=c[k], b=bad&&bad(v); return `<div class="kpi${b?" bad":""}"><div class="v">${esc(fmt(v))}${u}</div><div class="l">${esc(l)}</div>${t?`<div class="t ${b?"bad":"ok"}">${esc(t)}</div>`:""}</div>`; }).join("");
+  $("fx").innerHTML = res.fx.length ? res.fx.map(x=>`<li><b>${esc(x.who)}:</b> ${esc(x.what)}</li>`).join("") : "<li>Явных проседаний нет.</li>";
+  const n=res.ops.length, cut=Math.ceil(n*2/3);
+  $("rank").innerHTML = res.ops.map((o,i)=>`<div class="bar${n>2&&i>=cut?" low":""}"><span class="n" title="${esc(o["Оператор"])}">${o["Место"]}. ${esc(o["Оператор"])}</span><span class="tr"><span class="f" style="width:${Math.max(2,o["Рейтинг"]||0)}%;display:block"></span></span><span class="s">${esc(fmt(o["Рейтинг"]))}</span></div>`).join("");
+  const days = KC.byDay(CALLS);
+  $("daysBox").hidden = days.length<2;
+  const mx = Math.max(1,...days.map(d=>d.calls));
+  $("days").innerHTML = days.map(d=>`<div class="bar day${d.sl!=null&&d.sl<80?" low":""}"><span class="n">${esc(d.date.slice(5).split("-").reverse().join("."))}</span><span class="tr"><span class="f" style="width:${d.calls/mx*100}%;display:block"></span></span><span class="s">${d.calls} · SL ${d.sl==null?"—":esc(fmt(d.sl))+"%"}</span></div>`).join("");
+  const cols = ["Место","Оператор","Рейтинг",...res.cols];
+  const badF = {"QA, балл":v=>v<80,"CSAT":v=>v<4,"FCR, %":v=>v<70,"Жалобы":v=>v>0,"Соблюдение графика, %":v=>v<95,"Перерасход перерывов, мин":v=>v>0,"План/факт, %":v=>v<90};
+  $("tbl").innerHTML = `<thead><tr>${cols.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${res.ops.map(o=>`<tr>${cols.map(h=>h==="Оператор"?`<td class="name">${esc(o[h])}</td>`:`<td class="${badF[h]&&o[h]!=null&&badF[h](o[h])?"bad":""}">${esc(fmt(o[h]))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  $("missBox").hidden = !res.missing.length;
+  $("miss").innerHTML = res.missing.map(m=>`<li>${esc(m)}</li>`).join("");
+}
+
+// ---- выгрузка ----
+function reportText(res){
+  const L = ["Отчёт КЦ"+(res.period?", "+res.period:""), "", "Итого по КЦ:"];
+  for (const k in res.center) L.push("- "+k+": "+fmt(res.center[k]));
+  if (res.ops.length){
+    L.push("", "Рейтинг (топ и низ):");
+    res.ops.slice(0,3).forEach(o=>L.push("- "+o["Место"]+". "+o["Оператор"]+": "+o["Рейтинг"]));
+    if (res.ops.length>3){ L.push("- …"); res.ops.slice(-3).forEach(o=>L.push("- "+o["Место"]+". "+o["Оператор"]+": "+o["Рейтинг"])); }
+  }
+  L.push("", "Кто проседает и что делать:");
+  (res.fx.length?res.fx:[{who:"",what:"Явных проседаний нет."}]).forEach(x=>L.push("- "+(x.who?x.who+": ":"")+x.what));
+  if (res.missing.length){ L.push("", "Не хватает данных:"); res.missing.forEach(m=>L.push("- "+m)); }
+  return L.join("\n");
+}
+function workbook(res){
+  const wb = XLSX.utils.book_new();
+  const add = (aoa,name) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name);
+  add([["Показатель","Значение"],...Object.entries(res.center)],"КЦ итого");
+  const cols = ["Место","Оператор","Рейтинг",...res.cols];
+  add([cols,...res.ops.map(o=>cols.map(h=>o[h]??""))],"Операторы");
+  add([["Кто","Вывод"],...(res.fx.length?res.fx.map(x=>[x.who,x.what]):[["","Явных проседаний нет."]])],"Выводы");
+  const days = KC.byDay(CALLS); if (days.length) add([["Дата","Звонков","SL 80/20, %"],...days.map(d=>[d.date,d.calls,d.sl??""])],"По дням");
+  add([["Не хватает данных"],...(res.missing.length?res.missing.map(m=>[m]):[["—"]])],"Данные");
+  return wb;
+}
+const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+let DL = null;
+if (window.claude && window.claude.use) window.claude.use("downloads").then(d=>{ DL=d; }).catch(()=>{});
+async function saveFile(filename, data, blobType){
+  if (window.claude && window.claude.use){
+    if (!DL){ toast("Скачивание здесь недоступно. Используй «Копировать текстом»."); return; }
+    try{ await DL.save({filename, data}); toast("Файл сохранён"); }
+    catch(e){ if (e && e.code==="declined") return; toast(e && e.code==="host_unavailable" ? "Это приложение не сохраняет файлы. Открой страницу в браузере." : "Не удалось сохранить файл"); }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data],{type:blobType}));
+  const a = document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$("xlsx").addEventListener("click", ()=>{
+  if (!LAST) return;
+  if (!window.XLSX){ toast("Библиотека Excel не загрузилась. Используй «Копировать текстом»."); return; }
+  const arr = XLSX.write(workbook(LAST), {bookType:"xlsx", type:"array"});
+  saveFile("kc_report_"+today()+".xlsx", new Blob([arr]), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+});
+$("copy").addEventListener("click", async ()=>{
+  if (!LAST) return;
+  const t = reportText(LAST);
+  try{ await navigator.clipboard.writeText(t); toast("Отчёт скопирован"); $("copyBox").hidden=true; }
+  catch(e){ $("copyBox").hidden=false; $("copyText").value=t; $("copyText").select(); }
+});
+const TPL_C = "date,operator,call_id,answered,wait_sec,talk_sec,hold_sec,acw_sec,fcr,csat,qa_score,complaint\n2026-12-01,Оператор 1,100001,1,12,180,20,30,1,5,92,0\n2026-12-01,Оператор 2,100002,0,60,0,0,0,,,,0\n";
+const TPL_S = "date,operator,scheduled_min,logged_min,break_min,break_plan_min,plan_calls\n2026-12-01,Оператор 1,480,470,60,60,80\n";
+$("tplCalls").addEventListener("click", ()=>saveFile("calls_template.csv","\uFEFF"+TPL_C,"text/csv"));
+$("tplShifts").addEventListener("click", ()=>saveFile("shifts_template.csv","\uFEFF"+TPL_S,"text/csv"));
+
+// ---- пример данных ----
+function demo(){
+  let s = 7; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+  const names = ["Азизова Д.","Каримов Б.","Юсупова Н.","Рахимов С.","Ташкентова М.","Хасанов А.","Ибрагимова Л.","Сафаров Ж."];
+  const prof = [[170,10,30,90,4.6,85],[190,15,35,88,4.4,82],[230,25,60,80,4.1,76],[200,20,40,86,4.3,80],[320,60,110,68,3.6,62],[180,12,28,91,4.7,88],[210,18,45,84,4.2,79],[260,40,70,74,3.9,70]];
+  const calls=[], shifts=[]; let id=200000;
+  for (let d=1; d<=5; d++){
+    const date = "2026-12-0"+d;
+    names.forEach((n,i)=>{
+      const p=prof[i], k = 60+Math.floor(rnd()*25)-(i===4?18:0);
+      for (let j=0;j<k;j++){
+        const miss = rnd()<0.04, wait = Math.round(d===3 ? 5+rnd()*60 : Math.pow(rnd(),2.2)*32);
+        const vary = x => Math.max(0,Math.round(x*(0.6+rnd()*0.8)));
+        calls.push({date,operator:n,call_id:id++,answered:miss?0:1,wait_sec:wait,talk_sec:miss?0:vary(p[0]),hold_sec:miss?0:vary(p[1]),acw_sec:miss?0:vary(p[2]),
+          fcr:miss?"":(rnd()*100<p[3]?1:0),csat:miss?"":Math.min(5,Math.max(1,Math.round(p[4]+(rnd()-0.5)*1.6))),qa_score:miss?"":Math.min(100,Math.round(p[5]+(rnd()-0.5)*14)),complaint:!miss&&rnd()<(i===4?0.03:i===7?0.01:0.0015)?1:0});
+      }
+      shifts.push({date,operator:n,scheduled_min:480,logged_min:480-(i===4?Math.round(rnd()*50):i===7?Math.round(rnd()*25):Math.round(rnd()*8)),break_min:(i===4?60+Math.round(rnd()*30):i===2?58+Math.round(rnd()*15):57+Math.round(rnd()*4)),break_plan_min:60,plan_calls:70});
+    });
+  }
+  const mk = (name,rows) => ({name, headers:Object.keys(rows[0]), rows});
+  FILES = [mk("Пример: звонки",calls), mk("Пример: смены",shifts)];
+  FILES.forEach(f=>{ f.map=KC.autoMap(f.headers); f.type=KC.detect(f.map); });
+  drawFiles(); run(); msg("Это пример с придуманными данными. Загрузи свою выгрузку, чтобы увидеть реальный отчёт.");
+}
+$("demo").addEventListener("click", demo);
+$("file").addEventListener("change", e=>{ if (e.target.files.length) addFiles([...e.target.files], true); e.target.value=""; });
+$("run").addEventListener("click", run);
+const dz=$("drop");
+["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("on");}));
+["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("on");}));
+dz.addEventListener("drop", e=>{ if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files], true); });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
